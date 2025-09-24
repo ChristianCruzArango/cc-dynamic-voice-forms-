@@ -1,0 +1,118 @@
+<div class="voice-container">
+  <div class="voice-header">
+    <h1>{{ getComponentTitle() }}</h1>
+    <p>{{ getComponentSubtitle() }}</p>
+  </div>
+
+  @if (!isSupported()) {
+    <div class="error-banner">
+      <span class="error-icon">⚠️</span>
+      <p>{{ voiceService.error() }}</p>
+    </div>
+  }
+
+  <div class="voice-controls">
+    <button
+      class="mic-button"
+      [class.listening]="voiceService.isListeningSignal()"
+      [disabled]="!isSupported()"
+      (click)="toggleListening()">
+
+      @if (voiceService.isListeningSignal()) {
+        <div class="pulse-animation"></div>
+      }
+
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Z"/>
+        <path d="M17 11a5 5 0 0 1-10 0H5a7 7 0 0 0 14 0h-2Z"/>
+        <path d="M12 18a7.01 7.01 0 0 0 7-7h-2a5 5 0 0 1-10 0H5a7.01 7.01 0 0 0 7 7v3h4v2H8v-2h4v-3Z"/>
+      </svg>
+    </button>
+
+    <div class="status-display">
+      <div class="status-text" [class.active]="voiceService.isListeningSignal()">
+        {{ voiceService.status() }}
+      </div>
+
+      @if (voiceService.isListeningSignal()) {
+        <div class="sound-wave">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (voiceService.transcript()) {
+    <div class="transcript-box">
+      <div class="transcript-header">
+        <h3>{{ translations().formGenerator.whatDidYouSay }}</h3>
+        <button class="btn-clear" (click)="clearForm()">{{ translations().formGenerator.clear }}</button>
+      </div>
+      <p class="transcript-text">{{ voiceService.transcript() }}</p>
+
+      @if (!isGenerating() && !generatedForm()) {
+        <button class="btn-regenerate" (click)="regenerateForm()">
+          {{ translations().formGenerator.generateForm }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (isGenerating()) {
+    <div class="generating">
+      <div class="spinner"></div>
+      <p>{{ translations().formGenerator.generatingForm }}</p>
+    </div>
+  }
+
+  @if (voiceService.error() && !isSupported()) {
+    <div class="error-message">
+      <span>❌</span>
+      {{ voiceService.error() }}
+    </div>
+  }
+
+  @if (generatedForm()) {
+    <div class="form-container">
+      <div class="form-header">
+        <h2>✨ {{ translations().formGenerator.formGenerated }}</h2>
+        <div class="form-actions">
+          <button class="btn-action" (click)="clearForm()">
+            {{ getNewFormButtonText() }}
+          </button>
+          <button class="btn-action primary" (click)="toggleListening()">
+            {{ getAddFieldsButtonText() }}
+          </button>
+        </div>
+      </div>
+
+      <app-dynamic-form [schema]="generatedForm()"></app-dynamic-form>
+    </div>
+  }
+
+  <div class="instructions">
+    <h3>{{ getExamplesTitle() }}:</h3>
+    <div class="example-grid">
+      <div class="example">
+        <span class="example-icon">👤</span>
+        <p>"{{ getExample(1) }}"</p>
+      </div>
+      <div class="example">
+        <span class="example-icon">📋</span>
+        <p>"{{ getExample(2) }}"</p>
+      </div>
+      <div class="example">
+        <span class="example-icon">📝</span>
+        <p>"{{ getExample(3) }}"</p>
+      </div>
+      <div class="example">
+        <span class="example-icon">🎯</span>
+        <p>"{{ getExample(4) }}"</p>
+      </div>
+    </div>
+  </div>
+</div>

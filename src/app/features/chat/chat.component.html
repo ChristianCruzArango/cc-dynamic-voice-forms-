@@ -1,0 +1,85 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <h2>{{ getTitle() }}</h2>
+    <div class="model-selector">
+      <label for="model">{{ getModelLabel() }}</label>
+      <select id="model" [(ngModel)]="selectedModel" (change)="modelChange()">
+        @for (model of availableModels; track model.id) {
+          <option [value]="model.id">{{ model.name }}</option>
+        }
+      </select>
+      <button class="btn-clear" (click)="clearChat()">{{ getClearChatText() }}</button>
+    </div>
+  </div>
+
+  <div class="chat-messages" #scrollContainer>
+    @for (message of messages(); track message.id) {
+      <div class="message"
+           [class.user-message]="message.role === MessageRole.USER"
+           [class.assistant-message]="message.role === MessageRole.ASSISTANT">
+
+        <div class="message-header">
+          <span class="role">{{ message.role === 'user' ? getUserLabel() : getAssistantLabel() }}</span>
+          <span class="timestamp">{{ message.timestamp | date:'short' }}</span>
+        </div>
+
+        <div class="message-content">{{ message.content }}</div>
+
+        @if (message.formSchema) {
+          <div class="generated-form">
+            <h3>{{ getFormGeneratedTitle() }}</h3>
+            <app-dynamic-form [schema]="message.formSchema"></app-dynamic-form>
+          </div>
+        }
+      </div>
+    }
+
+    @if (isLoading()) {
+      <div class="message assistant-message loading">
+        <div class="typing-indicator">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="chat-input-container">
+    <div class="suggestions">
+      <span class="suggestions-label">{{ getQuickSuggestions() }}</span>
+      <button class="suggestion-btn"
+              (click)="sendPredefinedMessage('Crea un formulario de contacto con nombre, email, teléfono y mensaje')">
+        {{ getSuggestion('contact') }}
+      </button>
+      <button class="suggestion-btn"
+              (click)="sendPredefinedMessage('Crea un formulario con 3 campos de tipo select: país, estado y ciudad')">
+        {{ getSuggestion('cascade') }}
+      </button>
+      <button class="suggestion-btn"
+              (click)="sendPredefinedMessage('Crea un formulario de registro con nombre, email, contraseña, fecha de nacimiento, género y aceptar términos')">
+        {{ getSuggestion('registration') }}
+      </button>
+      <button class="suggestion-btn"
+              (click)="sendPredefinedMessage('Crea un formulario de encuesta con 5 preguntas de tipo radio sobre satisfacción')">
+        {{ getSuggestion('survey') }}
+      </button>
+    </div>
+
+    <div class="chat-input">
+      <input
+        type="text"
+        [(ngModel)]="inputMessage"
+        (keyup.enter)="sendMessage()"
+        [placeholder]="getPlaceholder()"
+        [disabled]="isLoading()"
+      />
+      <button
+        class="btn-send"
+        (click)="sendMessage()"
+        [disabled]="isLoading() || !inputMessage.trim()">
+        <span>{{ getSendButtonText() }}</span>
+      </button>
+    </div>
+  </div>
+</div>

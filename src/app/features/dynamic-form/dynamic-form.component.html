@@ -1,0 +1,169 @@
+@if (schema()) {
+<form [formGroup]="form" (ngSubmit)="submit()" class="dynamic-form">
+  <div class="form-grid">
+    @for (field of schema()?.fields || []; track field.name) {
+      <div class="form-field" [attr.data-field-type]="field.type">
+        <label [for]="field.name" class="form-label">
+          {{ field.label }}
+          @if (field.required) {
+            <span class="required-indicator">*</span>
+          }
+        </label>
+
+        <div class="input-wrapper">
+          @switch (field.type) {
+            @case ('text') {
+              <input
+                [id]="field.name"
+                type="text"
+                [formControlName]="field.name"
+                [placeholder]="field.placeholder || 'Ingrese ' + field.label.toLowerCase()"
+                class="form-control"
+                [class.invalid]="isFieldInvalid(field.name)"
+              />
+            }
+
+            @case ('email') {
+              <input
+                [id]="field.name"
+                type="email"
+                [formControlName]="field.name"
+                [placeholder]="field.placeholder || 'ejemplo@correo.com'"
+                class="form-control"
+                [class.invalid]="isFieldInvalid(field.name)"
+              />
+            }
+
+            @case ('number') {
+              <input
+                [id]="field.name"
+                type="number"
+                [formControlName]="field.name"
+                [placeholder]="field.placeholder || '0'"
+                class="form-control"
+                [class.invalid]="isFieldInvalid(field.name)"
+              />
+            }
+
+            @case ('date') {
+              <input
+                [id]="field.name"
+                type="date"
+                [formControlName]="field.name"
+                class="form-control"
+                [class.invalid]="isFieldInvalid(field.name)"
+              />
+            }
+
+            @case ('textarea') {
+              <textarea
+                [id]="field.name"
+                [formControlName]="field.name"
+                [placeholder]="field.placeholder || 'Escriba aquí...'"
+                rows="4"
+                class="form-control"
+                [class.invalid]="isFieldInvalid(field.name)"
+              ></textarea>
+            }
+
+            @case ('select') {
+              <select
+                [id]="field.name"
+                [formControlName]="field.name"
+                class="form-control"
+                [class.invalid]="isFieldInvalid(field.name)"
+              >
+                <option value="" disabled>Seleccione {{ field.label.toLowerCase() }}</option>
+                @for (option of field.options; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </select>
+            }
+
+            @case ('checkbox') {
+              @if (field.options && field.options.length > 0) {
+                <div class="checkbox-group">
+                  @for (option of field.options; track option.value) {
+                    <label class="checkbox-label">
+                      <input
+                        type="checkbox"
+                        [value]="option.value"
+                        (change)="checkboxChange(field.name, option.value, $event)"
+                      />
+                      <span class="checkbox-custom"></span>
+                      <span class="checkbox-text">{{ option.label }}</span>
+                    </label>
+                  }
+                </div>
+              } @else {
+                <label class="checkbox-single">
+                  <input
+                    [id]="field.name"
+                    type="checkbox"
+                    [formControlName]="field.name"
+                  />
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-text">Marcar</span>
+                </label>
+              }
+            }
+
+            @case ('radio') {
+              <div class="radio-group">
+                @for (option of field.options; track option.value) {
+                  <label class="radio-label">
+                    <input
+                      type="radio"
+                      [formControlName]="field.name"
+                      [value]="option.value"
+                    />
+                    <span class="radio-custom"></span>
+                    <span class="radio-text">{{ option.label }}</span>
+                  </label>
+                }
+              </div>
+            }
+          }
+        </div>
+
+        @if (isFieldInvalid(field.name)) {
+          <div class="error-messages">
+            <span class="error-message">{{ getValidationMessage(field) }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (schema()?.fields && schema()!.fields.length > 0) {
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <span>{{ getSubmitButtonText() }}</span>
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="reset()">
+        <span>{{ getResetButtonText() }}</span>
+      </button>
+    </div>
+  }
+</form>
+}
+
+@if (submittedData()) {
+  <div class="submitted-data">
+    <div class="submitted-header">
+      <h4>✅ {{ getSubmittedDataTitle() }}</h4>
+      <button class="btn-close" (click)="closeSubmittedData()" [title]="getCloseButtonText()">×</button>
+    </div>
+    <div class="submitted-content">
+      <pre>{{ submittedData() | json }}</pre>
+    </div>
+  </div>
+}
+
+@if (!schema() || !schema()?.fields || schema()!.fields.length === 0) {
+  <div class="empty-state">
+    <div class="empty-icon">📝</div>
+    <p>{{ getNoFieldsMessage() }}</p>
+    <small>{{ getFormWillGenerateMessage() }}</small>
+  </div>
+}
